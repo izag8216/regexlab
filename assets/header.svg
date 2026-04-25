@@ -111,69 +111,34 @@
     <text x="1080" y="200">(?=...)</text>
   </g>
 
-  <!-- Title: regexlab (built with paths for cross-platform consistency) -->
-  <g transform="translate(440, 115)">
-    <!-- r -->
-    <rect x="0" y="8" width="14" height="38" rx="2" fill="#ff4466"/>
-    <rect x="14" y="8" width="18" height="18" rx="2" fill="#ff5577" opacity="0.8"/>
-    <!-- e -->
-    <rect x="42" y="26" width="24" height="5" rx="2" fill="#ff4466"/>
-    <rect x="42" y="14" width="24" height="5" rx="2" fill="#ff3355"/>
-    <rect x="42" y="8" width="5" height="34" rx="2" fill="#ff4466"/>
-    <rect x="42" y="36" width="24" height="5" rx="2" fill="#ff2244"/>
-    <!-- g -->
-    <rect x="80" y="26" width="22" height="20" rx="2" fill="#ff4466"/>
-    <circle cx="91" cy="21" r="8" fill="none" stroke="#ff4466" stroke-width="4"/>
-    <rect x="91" y="14" width="4" height="10" rx="2" fill="#ff4466"/>
-    <rect x="88" y="36" width="14" height="5" rx="2" fill="#1a1030" opacity="0.6"/>
-    <!-- e -->
-    <rect x="116" y="26" width="24" height="5" rx="2" fill="#ff4466"/>
-    <rect x="116" y="14" width="24" height="5" rx="2" fill="#ff3355"/>
-    <rect x="116" y="8" width="5" height="34" rx="2" fill="#ff4466"/>
-    <rect x="116" y="36" width="24" height="5" rx="2" fill="#ff2244"/>
-    <!-- x -->
-    <rect x="160" y="8" width="5" height="38" rx="1" fill="#ff4466" transform="rotate(-22 162 27)"/>
-    <rect x="154" y="8" width="5" height="38" rx="1" fill="#ff3355" transform="rotate(22 156 27)"/>
+  <!-- Title -->
+  <text x="440" y="122" font-family="'SF Mono','Fira Code','Cascadia Code','JetBrains Mono','Consolas','Courier New',monospace" font-size="48" font-weight="800" fill="#ff4466" letter-spacing="-1">regexlab</text>
 
-    <!-- ... (rest of letters) -->
-    <!-- l -->
-    <rect x="184" y="8" width="5" height="38" rx="2" fill="#ff4466"/>
-    <!-- a -->
-    <rect x="203" y="26" width="20" height="5" rx="2" fill="#ff4466"/>
-    <rect x="223" y="8" width="5" height="38" rx="2" fill="#ff4466" opacity="0.7"/>
-    <circle cx="213" cy="26" r="8" fill="none" stroke="#ff3355" stroke-width="4"/>
-    <rect x="213" y="26" width="4" height="6" rx="1" fill="#ff3355"/>
-    <!-- b -->
-    <rect x="242" y="8" width="5" height="38" rx="2" fill="#ff4466"/>
-    <rect x="247" y="14" width="16" height="12" rx="2" fill="#ff3355"/>
-    <rect x="247" y="26" width="16" height="12" rx="2" fill="#ff2244"/>
-  </g>
+  <!-- Title accent underline -->
+  <rect x="440" y="132" width="340" height="4" rx="2" fill="#ff4466" opacity="0.3"/>
 
   <!-- Subtitle -->
-  <g transform="translate(440, 170)">
-    <text x="0" y="12" font-family="'SF Mono','Fira Code',monospace" font-size="14" fill="#886688" letter-spacing="4">I N T E R A C T I V E   R E G E X   T E S T E R</text>
-  </g>
+  <text x="440" y="168" font-family="'SF Mono','Fira Code','Cascadia Code','JetBrains Mono','Consolas','Courier New',monospace" font-size="13" fill="#886688" letter-spacing="5">INTERACTIVE REGEX TESTER</text>
 
   <!-- Decorative terminal cursor -->
-  <g transform="translate(445, 199)">
-    <rect x="0" y="0" width="8" height="16" rx="1" fill="#ff4466" opacity="0.7">
-      <animate attributeName="opacity" values="0.7;0;0.7" dur="1.2s" repeatCount="indefinite"/>
+  <g transform="translate(444, 147)">
+    <rect x="0" y="0" width="8" height="26" rx="2" fill="#ff4466" opacity="0.6">
+      <animate attributeName="opacity" values="0.6;0.05;0.6" dur="1.2s" repeatCount="indefinite"/>
     </rect>
   </g>
 
   <!-- Bottom decorative line -->
-  <rect x="440" y="200" width="720" height="1" rx="0.5" fill="#ff4466" opacity="0.12"/>
-  <rect x="440" y="216" width="720" height="14" rx="2" fill="#ff4466" opacity="0.04"/>
-  
+  <rect x="440" y="200" width="720" height="1" rx="0.5" fill="#ff4466" opacity="0.1"/>
+
   <!-- Feature tags -->
-  <g font-family="'SF Mono',monospace" font-size="9" fill="#998899">
-    <rect x="452" y="218" width="4" height="4" rx="1" fill="#44cc88" opacity="0.6"/>
-    <text x="462" y="226">match highlighting</text>
-    <rect x="592" y="218" width="4" height="4" rx="1" fill="#4499ff" opacity="0.6"/>
-    <text x="602" y="226">group extraction</text>
-    <rect x="720" y="218" width="4" height="4" rx="1" fill="#ff9944" opacity="0.6"/>
-    <text x="730" y="226">cheat sheet</text>
-    <rect x="830" y="218" width="4" height="4" rx="1" fill="#cc66ff" opacity="0.6"/>
-    <text x="840" y="226">offline-first</text>
+  <g font-family="'SF Mono','Fira Code','Cascadia Code','JetBrains Mono','Consolas','Courier New',monospace" font-size="10" fill="#887788">
+    <rect x="440" y="222" width="6" height="6" rx="1" fill="#44cc88" opacity="0.55"/>
+    <text x="454" y="230">match highlighting</text>
+    <rect x="592" y="222" width="6" height="6" rx="1" fill="#4499ff" opacity="0.55"/>
+    <text x="606" y="230">group extraction</text>
+    <rect x="732" y="222" width="6" height="6" rx="1" fill="#ff9944" opacity="0.55"/>
+    <text x="746" y="230">cheat sheet</text>
+    <rect x="848" y="222" width="6" height="6" rx="1" fill="#cc66ff" opacity="0.55"/>
+    <text x="862" y="230">zero deps</text>
   </g>
 </svg>
