@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>regexlab — Interactive Regex Tester</title>
+<style>
+:root {
+  --bg: #13141f;
+  --surface: #1e1f2e;
+  --surface2: #282a3a;
+  --border: #33354a;
+  --text: #e0e0e8;
+  --text2: #8890a0;
+  --text3: #5a6070;
+  --primary: #ff5577;
+  --primary-dim: #cc3355;
+  --g1: #44cc88;
+  --g2: #4499ff;
+  --g3: #ff9944;
+  --g4: #cc66ff;
+  --g5: #ffcc44;
+  --g6: #44ddcc;
+  --g1bg: rgba(68,204,136,0.18);
+  --g2bg: rgba(68,153,255,0.18);
+  --g3bg: rgba(255,153,68,0.18);
+  --g4bg: rgba(204,102,255,0.18);
+  --g5bg: rgba(255,204,68,0.18);
+  --g6bg: rgba(68,221,204,0.18);
+  --err: #ff4466;
+  --ok: #44cc88;
+  --radius: 6px;
+  --mono: 'SF Mono','Fira Code','Cascadia Code','JetBrains Mono',Consolas,monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: var(--mono); font-size:13px; line-height:1.6;
+  background: var(--bg); color: var(--text);
+  min-height:100vh;
+}
+body.sans { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+a { color: var(--primary); text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+/* Layout */
+.app { max-width:1100px; margin:0 auto; padding:32px 20px; }
+.header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.header h1 { font-size:24px; color: var(--primary); font-weight:700; letter-spacing:-0.5px; }
+.header h1 span { color: var(--text2); font-weight:400; font-size:14px; margin-left:10px; }
+.header-actions { display:flex; gap:8px; }
+
+/* Buttons */
+.btn {
+  font-family: var(--mono); font-size:12px; padding:6px 14px; border:1px solid var(--border);
+  border-radius:var(--radius); background:var(--surface); color:var(--text2); cursor:pointer;
+  transition: all 0.15s; white-space:nowrap;
+}
+.btn:hover { background:var(--surface2); color:var(--text); border-color:var(--primary-dim); }
+.btn.active { background:var(--primary-dim); color:#fff; border-color:var(--primary); }
+
+/* Inputs */
+.input-row { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
+.input-row.pattern-row { margin-bottom:8px; }
+.pattern-input {
+  flex:1; min-width:240px; font-family:var(--mono); font-size:15px; padding:10px 14px;
+  background:var(--surface); border:2px solid var(--border); border-radius:var(--radius);
+  color:var(--primary); outline:none; transition:border-color 0.15s;
+}
+.pattern-input:focus { border-color:var(--primary); }
+.pattern-input.error { border-color:var(--err); }
+.wrapper-display {
+  font-family:var(--mono); font-size:13px; color:var(--text2); padding:6px 10px;
+  background:var(--surface); border-radius:var(--radius); border:1px solid var(--border);
+  white-space:nowrap;
+}
+.wrapper-display .delim { color:var(--primary); }
+.test-input {
+  width:100%; min-height:140px; font-family:var(--mono); font-size:14px;
+  padding:14px; background:var(--surface); border:2px solid var(--border);
+  border-radius:var(--radius); color:var(--text); outline:none; resize:vertical;
+  transition:border-color 0.15s; line-height:1.8;
+}
+.test-input:focus { border-color:var(--primary-dim); }
+
+/* Flag toggles */
+.flags { display:flex; gap:4px; }
+.flag {
+  font-family:var(--mono); font-size:12px; padding:4px 10px; border:1px solid var(--border);
+  border-radius:var(--radius); background:var(--surface); color:var(--text3); cursor:pointer;
+  transition:all 0.15s; user-select:none;
+}
+.flag:hover { border-color:var(--primary-dim); color:var(--text2); }
+.flag.on { background:var(--primary-dim); border-color:var(--primary); color:#fff; }
+
+/* Error */
+.err-msg {
+  font-size:12px; color:var(--err); margin-top:6px; padding:8px 12px;
+  background:rgba(255,68,102,0.08); border-radius:var(--radius); display:none;
+}
+.err-msg.visible { display:block; }
+
+/* Results */
+.results-panel { margin-top:16px; }
+.results-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 0; border-bottom:1px solid var(--border); margin-bottom:12px; gap:12px; flex-wrap:wrap;
+}
+.results-header .stats { color:var(--text2); font-size:12px; }
+.results-header .stats strong { color:var(--primary); }
+.results-header .stats .zero { color:var(--text3); }
+.match-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:14px; margin-bottom:10px;
+}
+.match-card .match-header {
+  font-size:12px; color:var(--text2); margin-bottom:8px;
+  display:flex; align-items:center; gap:8px;
+}
+.match-card .match-header .match-num { color:var(--primary); font-weight:600; }
+.match-card .match-header .match-pos { color:var(--text3); }
+.match-card .match-text {
+  font-family:var(--mono); font-size:15px; padding:8px 12px;
+  background:var(--bg); border-radius:4px; display:inline-block; color:var(--primary);
+}
+.group-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.group-item {
+  font-family:var(--mono); font-size:12px; padding:4px 8px; border-radius:4px;
+  display:flex; align-items:center; gap:6px;
+}
+.group-item .gname { color:var(--text3); }
+.group-item .gval { font-weight:600; }
+.g1 { background:var(--g1bg); color:var(--g1); } .g1 .gval { color:#fff; }
+.g2 { background:var(--g2bg); color:var(--g2); } .g2 .gval { color:#fff; }
+.g3 { background:var(--g3bg); color:var(--g3); } .g3 .gval { color:#fff; }
+.g4 { background:var(--g4bg); color:var(--g4); } .g4 .gval { color:#fff; }
+.g5 { background:var(--g5bg); color:var(--g5); } .g5 .gval { color:#fff; }
+.g6 { background:var(--g6bg); color:var(--g6); } .g6 .gval { color:#fff; }
+
+/* Highlighted text */
+.hl-panel { margin-top:16px; }
+.hl-panel h3 { font-size:12px; color:var(--text2); margin-bottom:8px; text-transform:uppercase; letter-spacing:1px; }
+.hl-display {
+  font-family:var(--mono); font-size:15px; line-height:2; padding:16px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  overflow-x:auto; white-space:pre-wrap; word-break:break-all;
+}
+.hl-display .hl-match { background:var(--primary-dim); color:#fff; border-radius:3px; padding:1px 3px; }
+
+/* Cheat sheet */
+.cheat-overlay {
+  position:fixed; top:0; right:-420px; width:400px; height:100vh;
+  background:var(--surface); border-left:1px solid var(--border); z-index:100;
+  transition:right 0.25s ease; overflow-y:auto;
+  box-shadow:-4px 0 24px rgba(0,0,0,0.4);
+}
+.cheat-overlay.open { right:0; }
+.cheat-overlay .cheat-inner { padding:20px; }
+.cheat-overlay h2 { font-size:16px; color:var(--primary); margin-bottom:16px; }
+.cheat-section { margin-bottom:18px; }
+.cheat-section h3 { font-size:12px; color:var(--text2); margin-bottom:8px; text-transform:uppercase; letter-spacing:1px; }
+.cheat-table { width:100%; border-collapse:collapse; }
+.cheat-table td { padding:6px 10px; border-bottom:1px solid var(--border); font-size:12px; }
+.cheat-table td:first-child { font-family:var(--mono); color:var(--primary); white-space:nowrap; width:140px; }
+.cheat-table td:last-child { color:var(--text2); }
+.cheat-backdrop {
+  position:fixed; top:0; left:0; width:100%; height:100vh; background:rgba(0,0,0,0.5);
+  z-index:99; display:none;
+}
+.cheat-backdrop.open { display:block; }
+
+/* History dropdown */
+.history-dropdown {
+  position:relative; display:inline-block;
+}
+.history-menu {
+  position:absolute; top:100%; right:0; margin-top:4px; min-width:280px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5); z-index:50; display:none; max-height:300px; overflow-y:auto;
+}
+.history-menu.open { display:block; }
+.history-item {
+  padding:8px 14px; font-family:var(--mono); font-size:12px; cursor:pointer;
+  border-bottom:1px solid var(--border2, var(--border)); color:var(--text2);
+  display:flex; justify-content:space-between;
+}
+.history-item:hover { background:var(--surface2); color:var(--text); }
+.history-item .pat { color:var(--primary); }
+.history-item .del { color:var(--text3); cursor:pointer; padding:0 4px; }
+.history-item .del:hover { color:var(--err); }
+.history-empty { padding:12px 14px; color:var(--text3); font-size:12px; text-align:center; }
+
+/* Copy button */
+.copy-btn { font-size:11px; padding:3px 8px; cursor:pointer; }
+
+/* Empty state */
+.empty-state {
+  text-align:center; padding:40px 20px; color:var(--text3);
+}
+.empty-state p { margin-bottom:8px; }
+
+/* Responsive */
+@media (max-width:700px) {
+  .app { padding:16px 12px; }
+  .header h1 { font-size:18px; }
+  .cheat-overlay { width:100vw; right:-100vw; }
+  .input-row { flex-direction:column; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--text3); }
+
+/* Section labels */
+.section-label {
+  font-size:10px; text-transform:uppercase; letter-spacing:1.5px;
+  color:var(--text3); margin-bottom:6px;
+}
+</style>
+</head>
+<body class="sans">
+<div class="app">
+  <div class="header">
+    <h1>regexlab <span>interactive regex tester</span></h1>
+    <div class="header-actions">
+      <div class="history-dropdown">
+        <button class="btn" id="historyBtn" onclick="toggleHistory()">History</button>
+        <div class="history-menu" id="historyMenu"></div>
+      </div>
+      <button class="btn" id="cheatBtn" onclick="toggleCheat()">Cheat Sheet</button>
+      <a href="https://github.com/izag8216/regexlab" class="btn" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+
+  <div class="section-label">Pattern</div>
+  <div class="input-row pattern-row">
+    <input type="text" class="pattern-input" id="pattern" placeholder="Enter regex pattern... e.g. (\\d{4})-(\\d{2})-(\\d{2})" spellcheck="false" autofocus>
+    <div class="wrapper-display" id="wrapperDisplay"><span class="delim">/</span><span id="wrapperPat"></span><span class="delim">/</span><span id="wrapperFlags">g</span></div>
+  </div>
+  <div class="input-row">
+    <span style="font-size:12px;color:var(--text3)">flags:</span>
+    <div class="flags">
+      <span class="flag on" data-flag="g" onclick="toggleFlag('g')">g</span>
+      <span class="flag" data-flag="i" onclick="toggleFlag('i')">i</span>
+      <span class="flag" data-flag="m" onclick="toggleFlag('m')">m</span>
+      <span class="flag" data-flag="s" onclick="toggleFlag('s')">s</span>
+      <span class="flag" data-flag="u" onclick="toggleFlag('u')">u</span>
+    </div>
+  </div>
+  <div class="err-msg" id="errMsg"></div>
+
+  <div class="section-label" style="margin-top:20px;">Test String</div>
+  <textarea class="test-input" id="testStr" placeholder="Enter text to test against..."></textarea>
+
+  <div id="resultsArea">
+    <div class="results-panel" id="resultsPanel" style="display:none;">
+      <div class="results-header">
+        <div class="stats" id="statsDisplay"></div>
+        <button class="btn" onclick="clearAll()">Clear</button>
+      </div>
+      <div id="matchList"></div>
+    </div>
+
+    <div class="hl-panel" id="hlPanel" style="display:none;">
+      <h3>Highlighted Text</h3>
+      <div class="hl-display" id="hlDisplay"></div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <p>Enter a regex pattern and test string above to see results.</p>
+      <p style="font-size:11px;">Try: <code style="color:var(--primary);">(\\d{4})-(\\d{2})-(\\d{2})</code> with test text <code style="color:var(--g1);">"2026-04-25"</code></p>
+    </div>
+  </div>
+</div>
+
+<!-- Cheat Sheet Overlay -->
+<div class="cheat-backdrop" id="cheatBackdrop" onclick="toggleCheat()"></div>
+<div class="cheat-overlay" id="cheatOverlay">
+  <div class="cheat-inner">
+    <h2>Regex Cheat Sheet</h2>
+    <div class="cheat-section">
+      <h3>Character Classes</h3>
+      <table class="cheat-table">
+        <tr><td>\\d</td><td>Digit [0-9]</td></tr>
+        <tr><td>\\D</td><td>Non-digit</td></tr>
+        <tr><td>\\w</td><td>Word char [A-Za-z0-9_]</td></tr>
+        <tr><td>\\W</td><td>Non-word char</td></tr>
+        <tr><td>\\s</td><td>Whitespace (space, tab, newline)</td></tr>
+        <tr><td>\\S</td><td>Non-whitespace</td></tr>
+        <tr><td>.</td><td>Any char except newline</td></tr>
+      </table>
+    </div>
+    <div class="cheat-section">
+      <h3>Quantifiers</h3>
+      <table class="cheat-table">
+        <tr><td>*</td><td>0 or more</td></tr>
+        <tr><td>+</td><td>1 or more</td></tr>
+        <tr><td>?</td><td>0 or 1</td></tr>
+        <tr><td>{n}</td><td>Exactly n</td></tr>
+        <tr><td>{n,}</td><td>n or more</td></tr>
+        <tr><td>{n,m}</td><td>Between n and m</td></tr>
+        <tr><td>*? +? ??</td><td>Lazy (non-greedy) match</td></tr>
+      </table>
+    </div>
+    <div class="cheat-section">
+      <h3>Anchors &amp; Boundaries</h3>
+      <table class="cheat-table">
+        <tr><td>^</td><td>Start of string/line</td></tr>
+        <tr><td>$</td><td>End of string/line</td></tr>
+        <tr><td>\\b</td><td>Word boundary</td></tr>
+        <tr><td>\\B</td><td>Not word boundary</td></tr>
+      </table>
+    </div>
+    <div class="cheat-section">
+      <h3>Groups &amp; References</h3>
+      <table class="cheat-table">
+        <tr><td>(...)</td><td>Capturing group</td></tr>
+        <tr><td>(?:...)</td><td>Non-capturing group</td></tr>
+        <tr><td>(?&lt;name&gt;...)</td><td>Named capture group</td></tr>
+        <tr><td>\\1, \\2</td><td>Backreference to group</td></tr>
+        <tr><td>(?=...)</td><td>Positive lookahead</td></tr>
+        <tr><td>(?!...)</td><td>Negative lookahead</td></tr>
+        <tr><td>(?&lt;=...)</td><td>Positive lookbehind</td></tr>
+        <tr><td>(?&lt;!...)</td><td>Negative lookbehind</td></tr>
+      </table>
+    </div>
+    <div class="cheat-section">
+      <h3>Character Sets</h3>
+      <table class="cheat-table">
+        <tr><td>[abc]</td><td>Any of a, b, c</td></tr>
+        <tr><td>[^abc]</td><td>Not a, b, c</td></tr>
+        <tr><td>[a-z]</td><td>Range a to z</td></tr>
+        <tr><td>[A-Za-z0-9]</td><td>Alphanumeric</td></tr>
+      </table>
+    </div>
+    <div class="cheat-section">
+      <h3>Escape Sequences</h3>
+      <table class="cheat-table">
+        <tr><td>\\t</td><td>Tab</td></tr>
+        <tr><td>\\n</td><td>Newline</td></tr>
+        <tr><td>\\r</td><td>Carriage return</td></tr>
+        <tr><td>\\\\</td><td>Literal backslash</td></tr>
+        <tr><td>\\.</td><td>Literal dot</td></tr>
+        <tr><td>\\xHH</td><td>Hex char code</td></tr>
+        <tr><td>\\uHHHH</td><td>Unicode char (with u flag)</td></tr>
+      </table>
+    </div>
+    <div class="cheat-section">
+      <h3>Common Patterns</h3>
+      <table class="cheat-table">
+        <tr><td>\\d{4}-\\d{2}-\\d{2}</td><td>ISO date (YYYY-MM-DD)</td></tr>
+        <tr><td>[\\w.-]+@[\\w.-]+</td><td>Email (simple)</td></tr>
+        <tr><td>https?://[^\\s]+</td><td>URL</td></tr>
+        <tr><td>[A-Z][a-z]+</td><td>Capitalized word</td></tr>
+        <tr><td>^\\s+|\\s+$</td><td>Trim whitespace</td></tr>
+        <tr><td>\\b\\w{4,}\\b</td><td>Words with 4+ letters</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+const el = {
+  pattern: $('#pattern'),
+  testStr: $('#testStr'),
+  errMsg: $('#errMsg'),
+  resultsPanel: $('#resultsPanel'),
+  statsDisplay: $('#statsDisplay'),
+  matchList: $('#matchList'),
+  hlPanel: $('#hlPanel'),
+  hlDisplay: $('#hlDisplay'),
+  emptyState: $('#emptyState'),
+  wrapperPat: $('#wrapperPat'),
+  wrapperFlags: $('#wrapperFlags'),
+  historyBtn: $('#historyBtn'),
+  historyMenu: $('#historyMenu'),
+  cheatOverlay: $('#cheatOverlay'),
+  cheatBackdrop: $('#cheatBackdrop'),
+};
+
+const GROUP_COLORS = ['g1','g2','g3','g4','g5','g6'];
+const STORAGE_KEY = 'regexlab_history';
+const MAX_HISTORY = 50;
+
+let flags = { g: true, i: false, m: false, s: false, u: false };
+let challengeTimeout = null;
+
+// --- Flag management ---
+window.toggleFlag = function(f) {
+  flags[f] = !flags[f];
+  const el = document.querySelector(`.flag[data-flag="${f}"]`);
+  if (el) el.classList.toggle('on', flags[f]);
+  debounceUpdate();
+};
+
+function flagsString() {
+  let s = '';
+  if (flags.g) s += 'g';
+  if (flags.i) s += 'i';
+  if (flags.m) s += 'm';
+  if (flags.s) s += 's';
+  if (flags.u) s += 'u';
+  return s;
+}
+
+function buildFlags() {
+  const parts = [];
+  if (flags.g) parts.push('g');
+  if (flags.i) parts.push('i');
+  if (flags.m) parts.push('m');
+  if (flags.s) parts.push('s');
+  if (flags.u) parts.push('u');
+  return parts.join('');
+}
+
+// --- Debounced update ---
+function debounceUpdate() {
+  clearTimeout(challengeTimeout);
+  challengeTimeout = setTimeout(doMatch, 150);
+}
+
+// --- Core matching ---
+function doMatch() {
+  const patternStr = el.pattern.value;
+  const testStr = el.testStr.value;
+  
+  el.wrapperPat.textContent = patternStr || '';
+  el.wrapperFlags.textContent = flagsString() || '(none)';
+  
+  // Clear previous
+  el.errMsg.classList.remove('visible');
+  el.errMsg.textContent = '';
+  el.matchList.innerHTML = '';
+  el.hlDisplay.innerHTML = '';
+  
+  if (!patternStr && !testStr) {
+    el.resultsPanel.style.display = 'none';
+    el.hlPanel.style.display = 'none';
+    el.emptyState.style.display = '';
+    el.pattern.classList.remove('error');
+    return;
+  }
+  
+  if (!patternStr) {
+    el.resultsPanel.style.display = 'none';
+    el.hlPanel.style.display = 'none';
+    el.emptyState.style.display = '';
+    el.pattern.classList.remove('error');
+    return;
+  }
+  
+  let regex;
+  try {
+    regex = new RegExp(patternStr, buildFlags());
+  } catch(e) {
+    el.errMsg.textContent = 'Invalid regex: ' + e.message;
+    el.errMsg.classList.add('visible');
+    el.pattern.classList.add('error');
+    el.resultsPanel.style.display = 'none';
+    el.hlPanel.style.display = 'none';
+    el.emptyState.style.display = '';
+    return;
+  }
+  
+  el.pattern.classList.remove('error');
+  
+  if (!testStr) {
+    el.resultsPanel.style.display = 'none';
+    el.hlPanel.style.display = 'none';
+    el.emptyState.style.display = '';
+    return;
+  }
+  
+  // Execute matching
+  const global = flags.g;
+  const results = [];
+  
+  if (global) {
+    let m;
+    while ((m = regex.exec(testStr)) !== null) {
+      results.push(cloneMatch(m));
+      if (m[0].length === 0) {
+        // Avoid infinite loop on zero-length matches
+        regex.lastIndex++;
+        if (regex.lastIndex > testStr.length) break;
+      }
+    }
+    
+    // Reset lastIndex for display
+    regex.lastIndex = 0;
+  } else {
+    const m = regex.exec(testStr);
+    if (m) results.push(cloneMatch(m));
+  }
+  
+  // Render
+  if (results.length === 0) {
+    el.resultsPanel.style.display = '';
+    el.statsDisplay.innerHTML = '<span class="zero">No matches found</span>';
+    el.matchList.innerHTML = '<div class="empty-state"><p>No matches for this pattern.</p></div>';
+    el.hlPanel.style.display = 'none';
+    el.emptyState.style.display = 'none';
+  } else {
+    el.emptyState.style.display = 'none';
+    el.resultsPanel.style.display = '';
+    el.statsDisplay.innerHTML = '<strong>' + results.length + '</strong> match' + (results.length !== 1 ? 'es' : '') + ' found';
+    
+    // Render matches
+    let cardsHtml = '';
+    results.forEach((m, idx) => {
+      const matchClass = getMatchClass(m.fullMatch);
+      cardsHtml += '<div class="match-card">';
+      cardsHtml += '<div class="match-header"><span class="match-num">Match ' + (idx + 1) + '</span><span class="match-pos">index: ' + m.index + ', length: ' + m.fullMatch.length + '</span></div>';
+      cardsHtml += '<div class="match-text ' + matchClass + '">' + escapeHtml(m.fullMatch) + '</div>';
+      
+      // Groups
+      if (m.groups.length > 0) {
+        cardsHtml += '<div class="group-list">';
+        m.groups.forEach((g, gi) => {
+          const gc = GROUP_COLORS[gi % GROUP_COLORS.length];
+          cardsHtml += '<div class="group-item ' + gc + '"><span class="gname">' + (g.name || ('$' + (gi + 1))) + '</span><span class="gval">' + (g.value !== undefined ? '"' + escapeHtml(g.value) + '"' : '<span style="opacity:0.5">undefined</span>') + '</span></div>';
+        });
+        cardsHtml += '</div>';
+      }
+      
+      cardsHtml += '</div>';
+    });
+    el.matchList.innerHTML = cardsHtml;
+    
+    // Highlighted text
+    el.hlPanel.style.display = '';
+    el.hlDisplay.innerHTML = buildHighlightedText(testStr, results);
+    
+    // Save to history
+    saveToHistory(patternStr);
+  }
+}
+
+function cloneMatch(m) {
+  const groups = [];
+  // Numbered groups (1..length-1)
+  for (let i = 1; i < m.length; i++) {
+    groups.push({ name: null, value: m[i] });
+  }
+  // Named groups
+  if (m.groups) {
+    for (const [name, value] of Object.entries(m.groups)) {
+      // Find matching numbered group and update its name
+      for (let i = 1; i < m.length; i++) {
+        if (m[i] === value && groups[i - 1].name === null) {
+          groups[i - 1].name = name;
+          break;
+        }
+      }
+    }
+  }
+  return { fullMatch: m[0], index: m.index, groups };
+}
+
+function getMatchClass(text) {
+  // Return empty, we use colored group items instead
+  return '';
+}
+
+function buildHighlightedText(text, results) {
+  // Sort results by index, then build highlighted string
+  const sorted = [...results].sort((a, b) => a.index - b.index);
+  let out = '';
+  let pos = 0;
+  
+  for (const r of sorted) {
+    // Text before match
+    out += escapeHtml(text.slice(pos, r.index));
+    // Highlighted match
+    out += '<span class="hl-match">' + escapeHtml(r.fullMatch) + '</span>';
+    pos = r.index + r.fullMatch.length;
+  }
+  // Remaining text
+  out += escapeHtml(text.slice(pos));
+  return out;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// --- History ---
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch(e) { return []; }
+}
+
+function saveToHistory(pattern) {
+  if (!pattern.trim()) return;
+  let h = loadHistory();
+  h = h.filter(p => p !== pattern);
+  h.unshift(pattern);
+  if (h.length > MAX_HISTORY) h = h.slice(0, MAX_HISTORY);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(h));
+  updateHistoryMenu();
+}
+
+function updateHistoryMenu() {
+  const h = loadHistory();
+  if (h.length === 0) {
+    el.historyMenu.innerHTML = '<div class="history-empty">No saved patterns</div>';
+    return;
+  }
+  let html = '';
+  h.forEach((p, i) => {
+    html += '<div class="history-item"><span class="pat" onclick="selectHistory(\'' + escapeAttr(p) + '\')">' + escapeHtml(p.length > 40 ? p.slice(0,40) + '...' : p) + '</span><span class="del" onclick="event.stopPropagation();deleteHistory(' + i + ')" title="Delete">&times;</span></div>';
+  });
+  el.historyMenu.innerHTML = html;
+}
+
+function escapeAttr(s) {
+  return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+window.selectHistory = function(p) {
+  el.pattern.value = p;
+  el.historyMenu.classList.remove('open');
+  doMatch();
+};
+
+window.deleteHistory = function(i) {
+  let h = loadHistory();
+  h.splice(i, 1);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(h));
+  updateHistoryMenu();
+};
+
+window.toggleHistory = function() {
+  updateHistoryMenu();
+  el.historyMenu.classList.toggle('open');
+};
+
+// --- Cheat sheet ---
+window.toggleCheat = function() {
+  el.cheatOverlay.classList.toggle('open');
+  el.cheatBackdrop.classList.toggle('open');
+};
+
+// --- Clear ---
+window.clearAll = function() {
+  el.pattern.value = '';
+  el.testStr.value = '';
+  el.resultsPanel.style.display = 'none';
+  el.hlPanel.style.display = 'none';
+  el.emptyState.style.display = '';
+  el.errMsg.classList.remove('visible');
+  el.pattern.classList.remove('error');
+  el.wrapperPat.textContent = '';
+  el.wrapperFlags.textContent = '';
+  el.pattern.focus();
+};
+
+// --- Event listeners ---
+el.pattern.addEventListener('input', debounceUpdate);
+el.testStr.addEventListener('input', debounceUpdate);
+
+// Close history on click outside
+document.addEventListener('click', function(e) {
+  if (!el.historyBtn.contains(e.target) && !el.historyMenu.contains(e.target)) {
+    el.historyMenu.classList.remove('open');
+  }
+});
+
+// Keyboard shortcut for cheat sheet
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    toggleCheat();
+  }
+  if (e.key === 'Escape') {
+    if (el.cheatOverlay.classList.contains('open')) toggleCheat();
+  }
+});
+
+// Load a default example for first-time visitors
+window.addEventListener('load', function() {
+  updateHistoryMenu();
+  // Set default example
+  if (!el.pattern.value && !el.testStr.value) {
+    el.pattern.value = '(\\d{4})-(\\d{2})-(\\d{2})';
+    el.testStr.value = 'Release dates:\n2026-04-25 (stable)\n2025-11-15 (beta)\n2024-01-08 (legacy)\n\nOther dates like 2024-12-31 are also captured.\nInvalid: 202-04-25'; 
+    doMatch();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
