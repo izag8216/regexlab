@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header.svg">
-  <img src="assets/header.svg" alt="regexlab" width="100%">
-</picture>
+<img src="assets/header.svg" alt="regexlab — interactive regex tester" width="100%">
 
 <p align="center">
   <a href="https://github.com/izag8216/regexlab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff4466?style=flat-square" alt="License"></a>
